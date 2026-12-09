@@ -12,3 +12,4 @@ def test_validate_args_fail():
     assert main.validate_args(["I AM EVIL MALICIOUS HORRIBLE DEVIOUS HACKER"]) == False
     assert main.validate_args(["bar"]) == False
     assert main.validate_args(["delete foo bar foobar"]) == False
+    assert main.validate_args([]) == False
