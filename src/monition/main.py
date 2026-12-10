@@ -1,10 +1,12 @@
 import sys
 import sqlite3
 
+from tabulate import tabulate
+
 try:
-    connection = sqlite3.connect("./src/monition/database/monition_database.db")
+    connection = sqlite3.connect("./database/monition_database.db")
     cursor = connection.cursor()
-except Exception:
+except sqlite3.OperationalError:
     print("UNABLE TO OPEN DATABASE! TRY AGAIN LATER!")
     sys.exit(1)
 
@@ -16,20 +18,43 @@ def main() -> None:
         print("Invalid usage! Refer to documentation")
         sys.exit(1)
 
+    check_database()
+
     match arg[0]:
-        case "list":
-            retrieve_subscriptions()
+        case "list":  
+            print(retrieve_subscriptions())
+        case "add":
+            add_subscription(arg[1])
+        case "remove":
+            remove_subs(arg[1])
 
 
 def validate_args(arg):
     if not arg:
         return False
 
-    if len(arg) == 2 and arg[0].lower().strip() == "remove" or arg[0] in ["list", "add", "notioff", "notion"]:
+    argument = arg[0].lower().strip()
+    arg_len = len(arg) == 2
+    if (arg_len and argument == "remove") or (arg_len and argument == "add") or argument in ["list", "add", "notioff", "notion"]:
         return True
 
     return False
 
+def check_database():
+    cursor.execute("CREATE TABLE IF NOT EXISTS monition(subscription TEXT, due INTEGER, price REAL)")
+    connection.commit()
+
 def retrieve_subscriptions():
-    return [list(subscription) for subscription in cursor.execute("SELECT * FROM monition").fetchall()]
-    
+    headers = ["subscription", "due", "price"]
+    fields = [list(subscription) for subscription in cursor.execute("SELECT * FROM monition").fetchall()]
+    return tabulate(fields, headers, tablefmt="grid")
+
+def add_subscription(sub):
+    due = input("When is it due? (YYYY-DD-MM): ")
+    price = input("Price: ")
+    cursor.execute("INSERT INTO monition VALUES(?, ?, ?)", (sub, due, price))
+    connection.commit()
+
+def remove_subs(sub):
+    cursor.execute("DELETE FROM monition WHERE subscription = ?", (sub,))
+    connection.commit()
