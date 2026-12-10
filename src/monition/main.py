@@ -16,6 +16,10 @@ def main() -> None:
         print("Invalid usage! Refer to documentation")
         sys.exit(1)
 
+    match arg[0]:
+        case "list":
+            retrieve_subscriptions()
+
 
 def validate_args(arg):
     if not arg:
@@ -29,3 +33,6 @@ def validate_args(arg):
 
     return False
 
+def retrieve_subscriptions():
+    return [list(subscription) for subscription in cursor.execute("SELECT * FROM monition").fetchall()]
+    
