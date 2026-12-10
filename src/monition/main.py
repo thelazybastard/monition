@@ -1,5 +1,6 @@
 import sys
 import sqlite3
+import re
 
 from tabulate import tabulate
 
@@ -24,7 +25,11 @@ def main() -> None:
         case "list":  
             print(retrieve_subscriptions())
         case "add":
-            add_subscription(arg[1])
+            try:
+                add_subscription(arg[1])
+            except ValueError as e:
+                print(e)
+                sys.exit(1)
         case "remove":
             remove_subs(arg[1])
 
@@ -52,6 +57,13 @@ def retrieve_subscriptions():
 def add_subscription(sub):
     due = input("When is it due? (YYYY-DD-MM): ")
     price = input("Price: ")
+
+    check_due = re.match(r"^\d\d\d\d-\d\d-\d\d$", due)
+    check_price = re.match(r"^\$\d?\d\d.\d\d$", price)
+    
+    if not (check_due or check_price):
+        raise ValueError("INVALID USE OF ADDING SUBSCRIPTION MORON")
+
     cursor.execute("INSERT INTO monition VALUES(?, ?, ?)", (sub, due, price))
     connection.commit()
 
