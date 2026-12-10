@@ -25,10 +25,7 @@ def validate_args(arg):
     if not arg:
         return False
 
-    if len(arg) == 2 and arg[0].lower().strip() == "remove":
-        return True
-
-    if arg[0] in ["list", "add", "notioff", "notion"]:
+    if len(arg) == 2 and arg[0].lower().strip() == "remove" or arg[0] in ["list", "add", "notioff", "notion"]:
         return True
 
     return False
