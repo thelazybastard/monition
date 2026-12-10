@@ -17,8 +17,6 @@ def main() -> None:
         print("UNABLE TO OPEN DATABASE! TRY AGAIN LATER!")
         sys.exit(1)
 
-    
-    app = monition.Monition(arg, cursor)
 
 
     
