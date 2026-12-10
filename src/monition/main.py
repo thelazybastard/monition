@@ -32,6 +32,8 @@ def main() -> None:
                 sys.exit(1)
         case "remove":
             remove_subs(arg[1])
+        case "purge":
+            purge_subs()
 
 
 def validate_args(arg):
@@ -40,7 +42,7 @@ def validate_args(arg):
 
     argument = arg[0].lower().strip()
     arg_len = len(arg) == 2
-    if (arg_len and argument == "remove") or (arg_len and argument == "add") or argument in ["list", "add", "notioff", "notion"]:
+    if (arg_len and argument == "remove") or (arg_len and argument == "add") or argument in ["list", "add", "purge"]:
         return True
 
     return False
@@ -61,7 +63,7 @@ def add_subscription(sub):
     check_due = re.match(r"^\d\d\d\d-\d\d-\d\d$", due)
     check_price = re.match(r"^\$\d?\d\d.\d\d$", price)
     
-    if not (check_due or check_price):
+    if not (check_due and check_price):
         raise ValueError("INVALID USE OF ADDING SUBSCRIPTION MORON")
 
     cursor.execute("INSERT INTO monition VALUES(?, ?, ?)", (sub, due, price))
@@ -70,3 +72,9 @@ def add_subscription(sub):
 def remove_subs(sub):
     cursor.execute("DELETE FROM monition WHERE subscription = ?", (sub,))
     connection.commit()
+
+def purge_subs():
+    if input("Are you sure? (press 'y'): ").lower().strip() == "y":
+        cursor.execute("DROP TABLE monition")    
+    else:
+        print("abort deletion!")
